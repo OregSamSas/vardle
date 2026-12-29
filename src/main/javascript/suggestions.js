@@ -126,10 +126,11 @@ function findSelectedCountyItem(inp) {
 function selectCountyItem(inp, value) {
     let listId = document.getElementById(inp.getAttribute('aria-controls')).id;
     let allItems = document.querySelectorAll(`#${listId} > ul > li`);
+    const targetId = replaceSpecialCharacters(value);
     let searchedItem;
     for (thisItem of allItems) {
         try {
-            if (replaceSpecialCharacters(thisItem.firstChild.innerHTML) === titleCase(value)) {
+            if (replaceSpecialCharacters(thisItem.firstChild.innerHTML) === targetId) {
                 searchedItem = thisItem;
             }
         } catch {}

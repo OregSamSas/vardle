@@ -174,7 +174,7 @@ function arabicToRoman(num) {
 
 function replaceSpecialCharacters(text = "", vicaversa = false, nocasechange = false) {
     if (!nocasechange) {
-        text = titleCase(text);
+        text = vicaversa ? titleCase(text) : mapKeyCase(text);
     }
 
     if (vicaversa) {
@@ -237,70 +237,23 @@ function insertSpacesToNum(int) {
 }
 
 
-// Function for making a string to TitleCase (all initial letters are capitalised)
-// Modified version of https://www.freecodecamp.org/news/three-ways-to-title-case-a-sentence-in-javascript-676a9175eb27/
-// TODO: NOT WORKING PERFECTLY!!!
+// Spaces and opening parentheses (also encoded as – and §) start words.
+// A hyphen within a displayed name does not start another word.
 function titleCase(str = "") {
-    let replacedemdashes = [];
-    while (str.includes('-') && str.includes('–')) {
-        replacedemdashes.push(str.indexOf('–'));
-        str = str.slice(0, replacedemdashes[replacedemdashes.length - 1]) + '-' + str.slice(replacedemdashes[replacedemdashes.length - 1]+1, str.length);
-    }
-    str = str.toLowerCase();
-    str = str.split(' ');
-    for (let i = 0; i < str.length; i++) {
-        let emdash = false;
-        if (str[i].includes('–')) {
-            emdash = true;
-        }
-        // Splits the text at opening parenthesis (the word coming after those should be capitalised), but leaves the opening parenthesis in the text
-        if (str[i].includes('(')) {
-            str[i] = str[i].split('(');
-            // Split removed the "(" character, so we add it back
-            for (let j = 0; j < str[i].length-1; j++) {
-                str[i][j] += '(';
-            }
-        } else {
-            str[i] = [str[i]];
-        }
-        let element;
-        for (let index = 0; index < str[i].length; index++) {
-            element = str[i][index];
-            // Wrap out the substrings separated by hyphens next to after element
-            let splitWithHypen = element.split(((emdash) ? '–' : '-'))
-            for (let j = splitWithHypen.length - 1; j > -1; j--) {
-                str[i] = insertToArray(str[i], splitWithHypen[j], index + 1);
-            }
-            str[i] = removeFromArray(str[i], index); // Delete the original element
-            index += splitWithHypen.length - 1; // Skip the elements that were added
-        }
-        for(let j = 0; j < str[i].length; j++) {
-            if (["and", "és", "an", "am", "die", "der", "das", "im"].includes(str[i][j].toLowerCase())) { // Do not capitalise conjunctive words (és = and)
-                str[i][j] = str[i][j].toLowerCase();
-            } else {
-                if (str[i][j].charAt(1) === "'" && (str[i][j].charAt(0).toLowerCase() === 'd' || str[i][j].charAt(0) === 'l')) {
-                    // if the case is d'Aosta or l'Homme or smg like that
-                    str[i][j] = str[i][j].slice(0, 2) + str[i][j][2].toUpperCase() + str[i][j].slice(3);
-                } else if (str[i][j].charAt(0) === "'") {
-                    // if the first letter of the word omitted and therefore an apostrophe is at the beginning
-                    str[i][j] = str[i][j].charAt(0) + str[i][j].charAt(1).toUpperCase() + str[i][j].slice(2);
-                } else {
-                    str[i][j] = str[i][j].charAt(0).toUpperCase() + str[i][j].slice(1);
-                }
-            }
-        }
-        if (emdash) {
-            str[i] = str[i].join('–');
-        } else {
-            str[i] = str[i].join('-');
-        }
-        str[i] = str[i].replace(/\((–|-)/g, '('); // No need to have emdash or hyphen after "("
-    }
-    str = str.join(' ');
-    replacedemdashes.forEach(pos => {
-        str = str.slice(0, pos) + '–' + str.slice(pos+1, str.length);
+    const smallWords = ["and", "és", "an", "am", "die", "der", "das", "im"];
+    return str.toLowerCase().replace(/[^ (–§]+/g, word => {
+        if (smallWords.includes(word)) return word;
+
+        // Keep the prefix in d'Aosta, l'Homme and their encoded forms.
+        const prefix = word.match(/^[dl]?['_]/);
+        const initial = prefix ? prefix[0].length : 0;
+        return word.slice(0, initial) + word.charAt(initial).toUpperCase() + word.slice(initial + 1);
     });
-    return str;
+}
+
+// SVG IDs and data.json use keys such as Abaúj-Torna and Gömör-és-Kishont.
+function mapKeyCase(str = "") {
+    return str.split('-').map(titleCase).join('-');
 }
 
 // From https://stackoverflow.com/questions/17267329/converting-unicode-character-to-string-format
@@ -494,7 +447,8 @@ function getIndexByProperty(array, propertyName, propertyValue = undefined, all 
 
 // The getWikipediaLink function is used to get the Wikipedia link of a specific county based on the provided county name and language.
 function getWikipediaLink(forCounty, lang = Language, onlyArticleName = false) {
-    forCounty = replaceAbbreviations(replaceSpecialCharacters(forCounty, true));
+    const countyName = replaceSpecialCharacters(forCounty, true, true);
+    forCounty = replaceAbbreviations(mapKeyCase(countyName));
     if (gameMap === "Budapest") {
         forCounty = forCounty.toUpperCase();
     }
