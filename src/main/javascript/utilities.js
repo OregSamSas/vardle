@@ -173,17 +173,23 @@ function arabicToRoman(num) {
 }
 
 function replaceSpecialCharacters(text = "", vicaversa = false, nocasechange = false) {
-    if (!nocasechange) {
+    if (!nocasechange && !vicaversa) {
         text = titleCase(text);
     }
 
     if (vicaversa) {
         // Decode (replace special characters with their original form)
-        return text.replace(/\_/g, "'").replace(/–/g, ' ').replace(/°/g, '.').replace(/\§(.*?)\§/g, '($1)');
+        text = text.replace(/\_/g, "'").replace(/–/g, ' ').replace(/°/g, '.').replace(/\§(.*?)\§/g, '($1)');
     } else {
         // Encode (replace special characters with their encoded form)
-        return text.replace(/\'/g, '_').replace(/ /g, '–').replace(/\./g, '°').replace(/\(|\)/g, '§');
+        text = text.replace(/\'/g, '_').replace(/ /g, '–').replace(/\./g, '°').replace(/\(|\)/g, '§');
     }
+
+    if (!nocasechange && vicaversa) {
+        text = titleCase(text);
+    }
+
+    return text;
 }
 
 function removeAccents(txt) {
@@ -241,58 +247,22 @@ function insertSpacesToNum(int) {
 // Modified version of https://www.freecodecamp.org/news/three-ways-to-title-case-a-sentence-in-javascript-676a9175eb27/
 // TODO: NOT WORKING PERFECTLY!!!
 function titleCase(str = "") {
-    str = str.toLowerCase();
-    str = str.split(' ');
-    for (let i = 0; i < str.length; i++) {
-        let emdash = false;
-        if (str[i].includes('–')) {
-            emdash = true;
-        }
-        // Splits the text at opening parenthesis (the word coming after those should be capitalised), but leaves the opening parenthesis in the text
-        if (str[i].includes('(')) {
-            str[i] = str[i].split('(');
-            // Split removed the "(" character, so we add it back
-            for (let j = 0; j < str[i].length-1; j++) {
-                str[i][j] += '(';
-            }
-        } else {
-            str[i] = [str[i]];
-        }
-        let element;
-        for (let index = 0; index < str[i].length; index++) {
-            element = str[i][index];
-            // Wrap out the substrings separated by hyphens next to after element
-            let splitWithHypen = element.split(((emdash) ? '–' : '-'))
-            for (let j = splitWithHypen.length - 1; j > -1; j--) {
-                str[i] = insertToArray(str[i], splitWithHypen[j], index + 1);
-            }
-            str[i] = removeFromArray(str[i], index); // Delete the original element
-            index += splitWithHypen.length - 1; // Skip the elements that were added
-        }
-        for(let j = 0; j < str[i].length; j++) {
-            if (["and", "és", "an", "am", "die", "der", "das", "im"].includes(str[i][j].toLowerCase())) { // Do not capitalise conjunctive words (és = and)
-                str[i][j] = str[i][j].toLowerCase();
-            } else {
-                if (["'", "_"].includes(str[i][j].charAt(1)) && (str[i][j].charAt(0).toLowerCase() === 'd' || str[i][j].charAt(0) === 'l')) {
-                    // if the case is d'Aosta or l'Homme or smg like that
-                    str[i][j] = str[i][j].slice(0, 2) + str[i][j][2].toUpperCase() + str[i][j].slice(3);
-                } else if (["'", "_"].includes(str[i][j].charAt(0))) {
-                    // if the first letter of the word omitted and therefore an apostrophe is at the beginning
-                    str[i][j] = str[i][j].charAt(0) + str[i][j].charAt(1).toUpperCase() + str[i][j].slice(2);
-                } else {
-                    str[i][j] = str[i][j].charAt(0).toUpperCase() + str[i][j].slice(1);
-                }
-            }
-        }
-        if (emdash) {
-            str[i] = str[i].join('–');
-        } else {
-            str[i] = str[i].join('-');
-        }
-        str[i] = str[i].replace(/\((–|-)/g, '('); // No need to have emdash or hyphen after "("
-    }
-    str = str.join(' ');
-    return str;
+    const lowercaseWords = ["and", "és", "an", "am", "die", "der", "das", "im"];
+    const capitalize = (word) => {
+        if (lowercaseWords.includes(word)) return word;
+        if (/^[dl]['_]/.test(word)) return word.slice(0, 2) + word.charAt(2).toUpperCase() + word.slice(3);
+        if (/^['_]/.test(word)) return word.charAt(0) + word.charAt(1).toUpperCase() + word.slice(2);
+        return word.charAt(0).toUpperCase() + word.slice(1);
+    };
+
+    return str.toLowerCase()
+        .replace(/\S+/g, (token) => {
+            const segments = token.includes('–')
+                ? /(^|\(|–)([^(\u2013]+)/g
+                : /(^|\(|-)([^(\-]+)/g;
+            return token.replace(segments, (match, separator, word) => separator + capitalize(word));
+        })
+        .replace(/\((?:–|-)/g, '(');
 }
 
 // From https://stackoverflow.com/questions/17267329/converting-unicode-character-to-string-format

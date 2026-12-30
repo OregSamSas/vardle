@@ -129,7 +129,7 @@ function selectCountyItem(inp, value) {
     let searchedItem;
     for (thisItem of allItems) {
         try {
-            if (titleCase(thisItem.firstChild.innerHTML) === titleCase(replaceSpecialCharacters(value, true, false))) {
+            if (titleCase(thisItem.firstChild.innerHTML) === replaceSpecialCharacters(value, true)) {
                 searchedItem = thisItem;
             }
         } catch {}
