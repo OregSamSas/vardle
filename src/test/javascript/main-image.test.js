@@ -82,6 +82,22 @@ test('does not collect Wikipedia links unless collection is allowed', async () =
     expect(global.wikiMediaImageSearch).not.toHaveBeenCalled();
 });
 
+test('excludes capital coa for the Budapest map variant', async () => {
+    global.gameMap = 'Budapest';
+    global.CountyList = ['District'];
+    global.coaImages = [{name: 'District', src: ''}];
+    global.data.imglinks = {budapest: {}};
+
+    await getCoaImages(true);
+
+    expect(global.wikiMediaImageSearch).toHaveBeenCalledWith(
+        'District',
+        undefined,
+        undefined,
+        new Set(["file:coa hungary town budapest big.svg"])
+    );
+});
+
 test('does not use an unrelated article image when no coat-of-arms image matches', () => {
     const originalXMLHttpRequest = global.XMLHttpRequest;
     const requests = [];
@@ -116,12 +132,16 @@ test('does not use an unrelated article image when no coat-of-arms image matches
 
 test('accepts a set of additional Wikipedia image key terms', () => {
     const originalXMLHttpRequest = global.XMLHttpRequest;
+    const requests = [];
     const responses = [
         {
             query: {
                 pages: {
                     1: {
-                        images: [{title: 'File:County_Seal.png'}]
+                        images: [
+                            {title: 'File:Town_Seal.png'},
+                            {title: 'File:County_Seal.png'}
+                        ]
                     }
                 }
             }
@@ -129,7 +149,9 @@ test('accepts a set of additional Wikipedia image key terms', () => {
         {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}}
     ];
     global.XMLHttpRequest = class {
-        open() {}
+        open(method, url) {
+            requests.push(url);
+        }
 
         send() {
             this.response = JSON.stringify(responses.shift());
@@ -138,7 +160,8 @@ test('accepts a set of additional Wikipedia image key terms', () => {
     };
 
     try {
-        expect(wikiMediaImageSearch('County', new Set(['seal']))).toBe('https://upload.wikimedia.org/coa.png');
+        expect(wikiMediaImageSearch('County', new Set(['seal']), new Set(['town']))).toBe('https://upload.wikimedia.org/coa.png');
+        expect(requests[1]).toContain('File:County_Seal.png');
     } finally {
         global.XMLHttpRequest = originalXMLHttpRequest;
     }

@@ -247,7 +247,7 @@ function insertSpacesToNum(int) {
 // Modified version of https://www.freecodecamp.org/news/three-ways-to-title-case-a-sentence-in-javascript-676a9175eb27/
 // TODO: NOT WORKING PERFECTLY!!!
 function titleCase(str = "") {
-    const lowercaseWords = ["and", "és", "an", "am", "die", "der", "das", "im"];
+    const lowercaseWords = ["and", "és", "an", "am", "die", "der", "das", "im", "de", "la"];
     const capitalize = (word) => {
         if (lowercaseWords.includes(word)) return word;
         if (/^[dl]['_]/.test(word)) return word.slice(0, 2) + word.charAt(2).toUpperCase() + word.slice(3);
@@ -526,11 +526,11 @@ function getIndependentValue(data) {
 }
 
 // gets a wikipedia page's image that has the key value in its name
-function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen"])) {
+function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen", "Stemma"]), negativeKeyTerms = new Set(), bannedfiles= new Set()) {
     try {
         let data;
         let wikiXHR = new XMLHttpRequest();
-        wikiXHR.open("GET",`https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&prop=images&titles=${page}`,false);
+        wikiXHR.open("GET",`https://en.wikipedia.org/w/api.php?action=query&origin=*&redirects=1&format=json&prop=images&imlimit=max&titles=${page}`,false);
         wikiXHR.onload = (e) => {
             data = JSON.parse(wikiXHR.response);
         };
@@ -538,7 +538,13 @@ function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "
         data = Object.values(data.query.pages)[0].images;
         console.log(data)
         let searchTerms = Array.from(keyTerms, (term) => term.toLowerCase());
-        let img = data.find((candidate) => searchTerms.some((term) => candidate.title.toLowerCase().includes(term)));
+        let negativeSearchTerms = Array.from(negativeKeyTerms, (term) => term.toLowerCase());
+        let img = data.find((candidate) => {
+            let title = candidate.title.toLowerCase();
+            return searchTerms.some((term) => title.includes(term))
+                && !negativeSearchTerms.some((term) => title.includes(term))
+                && !bannedfiles.has(title);
+        });
         if (img == null) return null;
         wikiXHR = new XMLHttpRequest();
         wikiXHR.open("GET",`https://api.wikimedia.org/core/v1/commons/file/${img.title}`,false);

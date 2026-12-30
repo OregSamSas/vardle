@@ -105,14 +105,15 @@
             "XIII.": {"en": "13th_district_of_Budapest", "de": "13._Bezirk_von_Budapest"},
             "XIV.": {"en": "Zugló", "de": "14._Bezirk_von_Budapest"},
             "XV.": {"en": "15th_district_of_Budapest", "de": "15._Bezirk_von_Budapest"},
-            "XVI.": {"en": "16th_district-of_Budapest", "de": "16._Bezirk_von_Budapest"},
+            "XVI.": {"en": "16th_district_of_Budapest", "de": "16._Bezirk_von_Budapest"},
             "XVII.": {"en": "Rákosmente", "de": "17._Bezirk_von_Budapest"},
             "XVIII.": {"en": "Pestszentlőrinc-Pestszentimre", "de": "18._Bezirk_von_Budapest"},
             "XIX.": {"en": "Kispest", "de": "19._Bezirk_von_Budapest"},
             "XX.": {"en": "Pesterzsébet", "de": "20._Bezirk_von_Budapest"},
             "XXI.": {"en": "Csepel", "de": "21._Bezirk_von_Budapest"},
             "XXII.": {"en": "Budafok-Tétény", "de": "22._Bezirk_von_Budapest"},
-            "XXIII.": {"en": "Soroksár", "de": "23._Bezirk_von_Budapest"}
+            "XXIII.": {"en": "Soroksár", "de": "23._Bezirk_von_Budapest"},
+            "Bretagne": {"en": "Brittany"}
         },
     "imglinks": 
         {
@@ -190,7 +191,7 @@
                 "Verőce": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Coa_Hungary_County_Ver%C5%91ce_%28history%29.svg/800px-Coa_Hungary_County_Ver%C5%91ce_%28history%29.svg.png",
                 "Zágráb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Coa_Hungary_County_Z%C3%A1gr%C3%A1b_%28history%29.svg/800px-Coa_Hungary_County_Z%C3%A1gr%C3%A1b_%28history%29.svg.png"
             },
-            "modern": {
+            "hungary": {
                 "Bács-Kiskun": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Bacs-kiskun-megye.svg",
                 "Baranya": "https://upload.wikimedia.org/wikipedia/commons/3/30/HUN_Baranya_megye_COA.png",
                 "Békés": "https://upload.wikimedia.org/wikipedia/commons/9/97/COA_B%C3%A9k%C3%A9s_County.svg",
@@ -249,6 +250,10 @@
                 "Hamburg": "https://upload.wikimedia.org/wikipedia/commons/5/5d/DEU_Hamburg_COA.svg",
                 "Bremen": "https://upload.wikimedia.org/wikipedia/commons/6/64/Bremen_Wappen%28Mittel%29.svg",
                 "Brandenburg": "https://upload.wikimedia.org/wikipedia/commons/a/a2/DEU_Brandenburg_COA.svg"
+            },
+            "france":
+            {
+                "Centre-val–de–Loire": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Blason_Centre-Val_de_Loire.svg/langfr-960px-Blason_Centre-Val_de_Loire.svg.png"
             }
         },
     "themes": [

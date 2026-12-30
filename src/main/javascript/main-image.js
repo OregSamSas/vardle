@@ -139,8 +139,9 @@ function placeQuestion(id = new String()) {
 }
 
 function promiseCoaImage(territoryName) {
+    let bannedFiles = gameMap === "Budapest" ? new Set(["file:coa hungary town budapest big.svg"]) : new Set();
     return new Promise((resolve, reject) => {
-        resolve(wikiMediaImageSearch(getWikipediaLink(territoryName, "en", true)))
+        resolve(wikiMediaImageSearch(getWikipediaLink(territoryName, "en", true), undefined, undefined, bannedFiles))
     })
 }
 
@@ -158,7 +159,7 @@ function isCoaImageAvailable(src) {
 }
 
 async function getCoaImages(allowCollectingFromWikipedia = false) {
-    let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
+    let subpropertyname = gameMap.toLowerCase();
     let imageLinks = data.imglinks[subpropertyname];
     if (imageLinks == null && !allowCollectingFromWikipedia) {
         throw new Error(`No coat-of-arms image group found for ${gameMap}.`);
@@ -187,6 +188,7 @@ async function getCoaImages(allowCollectingFromWikipedia = false) {
 
     for (let coa of coaImages) {
         let name = coa.name;
+        if (!imageLinks) imageLinks = [];
         let src = imageLinks[name];
         if (allowCollectingFromWikipedia) {
             let cacheName = `vardle-coa-${subpropertyname}-${encodeURIComponent(name)}`;
@@ -220,13 +222,11 @@ async function getCoaImages(allowCollectingFromWikipedia = false) {
                     console.warn(`No usable coat-of-arms image found for ${name}.`);
                 }
             }
-        } else if (!src) {
-            src = await promiseCoaImage(name);
         }
 
         coa.src = src || "";
-        if (coa.src) {
-            imageLinks[name] = coa.src;
+        if (src) {
+            imageLinks[name] = src;
         }
     }
 }
