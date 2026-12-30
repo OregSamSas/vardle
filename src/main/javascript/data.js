@@ -62,3 +62,15 @@ function loadFromCookie(item = "") {
     }
     return null;
 }
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        clearLocalStorage,
+        deleteCookie,
+        loadFromCookie,
+        loadFromLocal,
+        loadLoc,
+        saveToCookie,
+        saveToLoc
+    };
+}

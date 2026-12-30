@@ -386,6 +386,7 @@ test('beatufy number with inserting space to every third digit', () => {
     expect(beautifiedNumber9).toBe("NaN");
 });
 
+// TITLE CASE
 test('convert to title case', () => {
     let string1 = "alma";
     let string2 = "ALMA";
@@ -479,7 +480,8 @@ test('convert to title case when there is a mix of using the hyphens and the emd
     expect(titleCase1).toBe("Alma–Körte-alma");
 });
 
-test('convert uniode code to character', () => {
+// UNICODE
+test('convert unicode code to character', () => {
     let unicode1 = "\u00C1";
     let unicode2 = "\u00E1";
     let unicode3 = "\u00DE";

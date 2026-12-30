@@ -241,11 +241,6 @@ function insertSpacesToNum(int) {
 // Modified version of https://www.freecodecamp.org/news/three-ways-to-title-case-a-sentence-in-javascript-676a9175eb27/
 // TODO: NOT WORKING PERFECTLY!!!
 function titleCase(str = "") {
-    let replacedemdashes = [];
-    while (str.includes('-') && str.includes('–')) {
-        replacedemdashes.push(str.indexOf('–'));
-        str = str.slice(0, replacedemdashes[replacedemdashes.length - 1]) + '-' + str.slice(replacedemdashes[replacedemdashes.length - 1]+1, str.length);
-    }
     str = str.toLowerCase();
     str = str.split(' ');
     for (let i = 0; i < str.length; i++) {
@@ -278,10 +273,10 @@ function titleCase(str = "") {
             if (["and", "és", "an", "am", "die", "der", "das", "im"].includes(str[i][j].toLowerCase())) { // Do not capitalise conjunctive words (és = and)
                 str[i][j] = str[i][j].toLowerCase();
             } else {
-                if (str[i][j].charAt(1) === "'" && (str[i][j].charAt(0).toLowerCase() === 'd' || str[i][j].charAt(0) === 'l')) {
+                if (["'", "_"].includes(str[i][j].charAt(1)) && (str[i][j].charAt(0).toLowerCase() === 'd' || str[i][j].charAt(0) === 'l')) {
                     // if the case is d'Aosta or l'Homme or smg like that
                     str[i][j] = str[i][j].slice(0, 2) + str[i][j][2].toUpperCase() + str[i][j].slice(3);
-                } else if (str[i][j].charAt(0) === "'") {
+                } else if (["'", "_"].includes(str[i][j].charAt(0))) {
                     // if the first letter of the word omitted and therefore an apostrophe is at the beginning
                     str[i][j] = str[i][j].charAt(0) + str[i][j].charAt(1).toUpperCase() + str[i][j].slice(2);
                 } else {
@@ -297,9 +292,6 @@ function titleCase(str = "") {
         str[i] = str[i].replace(/\((–|-)/g, '('); // No need to have emdash or hyphen after "("
     }
     str = str.join(' ');
-    replacedemdashes.forEach(pos => {
-        str = str.slice(0, pos) + '–' + str.slice(pos+1, str.length);
-    });
     return str;
 }
 
@@ -329,7 +321,7 @@ function replaceAbbreviations(txt = "") {
                 .replace(/ pdr/gi, " People's Democratic Republic")
                 .replace(/pdr\./gi, "People's Democratic Republic of")
                 .replace(/is\./gi, 'Islands')
-                .replace(/st\./gi, ((gameMap == "Germany") ? 'Sankt' : 'Saint'))
+                .replace(/st\./gi, ((typeof gameMap !== "undefined" && gameMap === "Germany") ? 'Sankt' : 'Saint'))
                 .replace(/eq\./gi, 'Equatorial')
                 .replace(/herz\./gi, 'Herzegovina')
                 .replace(/vin\./gi, 'Vincent')
@@ -588,8 +580,44 @@ function wikiMediaImageSearch(page, key = "Coa", key2 = "CoA", key3 = "Coat of a
             data = JSON.parse(wikiXHR.response);
         };
         wikiXHR.send("");
-        return data.thumbnail.url;
+        return data.thumbnail.url
+            .replace(/^https:\/\/thumb\.wikimedia\.org\//, "https://upload.wikimedia.org/")
+            .split("?")[0];
     } catch (err) {
         console.error(err);
     }
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        addAnimatedConfetti,
+        advancedSort,
+        arabicToRoman,
+        compressNum,
+        distanceOf,
+        findFirstChildOfType,
+        findFirstParentOfType,
+        findItemWithoutAccentmarks,
+        forceNumIntoRange,
+        getDirOfVector,
+        getIndependentValue,
+        getIndexByProperty,
+        getRandomCounty,
+        getWikipediaLink,
+        guessInpAndGiveUpBtn,
+        insertSpacesToNum,
+        insertToArray,
+        isChar,
+        isCharNumber,
+        mergeNumberArrays,
+        normalModulus,
+        removeFromArray,
+        removeLetter,
+        replaceAbbreviations,
+        replaceSpecialCharacters,
+        romanToArabic,
+        titleCase,
+        unicodeToChar,
+        wikiMediaImageSearch
+    };
 }

@@ -693,3 +693,20 @@ function expandSvgArea(svg, newhimod, newlenmod, childelementtypes = ['path'], t
         }
     });
 }
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        absToRel,
+        adjustMetaData,
+        getFurthest,
+        getImageMetadata,
+        getNeighbours,
+        isPointInPath,
+        makeSpaceInSVG,
+        movePath,
+        pathUnderGroup,
+        rectifyImage,
+        titleToId,
+        trackPath
+    };
+}

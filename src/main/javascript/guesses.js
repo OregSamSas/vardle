@@ -8,7 +8,6 @@ function handleGuess(guessInput = document.querySelector('input[aria-autocomplet
     if (gameMap === "Budapest" && !isNaN(guess) && guess != "") {
         guess = arabicToRoman(guess) + ".";
     }
-    console.log(Cities)
     guess = replaceSpecialCharacters(guess);
     if(guess != '') {
         if (Round === 0) {
@@ -479,4 +478,11 @@ function guessAnalisys(myGuess, specialplace) {
             }
         }
     }
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        handleGuess,
+        placeGuessInput
+    };
 }
