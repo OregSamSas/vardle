@@ -94,7 +94,8 @@ test('excludes capital coa for the Budapest map variant', async () => {
         'District',
         undefined,
         undefined,
-        new Set(["file:coa hungary town budapest big.svg"])
+        new Set(["file:coa hungary town budapest big.svg"]),
+        new Set([["flag", "District"]])
     );
 });
 
@@ -162,6 +163,93 @@ test('accepts a set of additional Wikipedia image key terms', () => {
     try {
         expect(wikiMediaImageSearch('County', new Set(['seal']), new Set(['town']))).toBe('https://upload.wikimedia.org/coa.png');
         expect(requests[1]).toContain('File:County_Seal.png');
+    } finally {
+        global.XMLHttpRequest = originalXMLHttpRequest;
+    }
+});
+
+test('matches image keywords only as full words', () => {
+    const originalXMLHttpRequest = global.XMLHttpRequest;
+    const requests = [];
+    const responses = [
+        {
+            query: {
+                pages: {
+                    1: {
+                        images: [
+                            {title: 'File:Flag_ó.png'},
+                            {title: 'File:Sealing.png'},
+                            {title: 'File:County_Seal.png'}
+                        ]
+                    }
+                }
+            }
+        },
+        {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}}
+    ];
+    global.XMLHttpRequest = class {
+        open(method, url) {
+            requests.push(url);
+        }
+
+        send() {
+            this.response = JSON.stringify(responses.shift());
+            this.onload();
+        }
+    };
+
+    try {
+        expect(wikiMediaImageSearch(
+            'County',
+            new Set(['seal']),
+            new Set(),
+            new Set(),
+            new Set([['flag', 'ó']])
+        )).toBe('https://upload.wikimedia.org/coa.png');
+        expect(requests[1]).toContain('File:County_Seal.png');
+    } finally {
+        global.XMLHttpRequest = originalXMLHttpRequest;
+    }
+});
+
+test('requires every word in an array fallback term to match', () => {
+    const originalXMLHttpRequest = global.XMLHttpRequest;
+    const requests = [];
+    const responses = [
+        {
+            query: {
+                pages: {
+                    1: {
+                        images: [
+                            {title: 'File:Flag.svg'},
+                            {title: 'File:County_Flag_ó.svg'}
+                        ]
+                    }
+                }
+            }
+        },
+        {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}}
+    ];
+    global.XMLHttpRequest = class {
+        open(method, url) {
+            requests.push(url);
+        }
+
+        send() {
+            this.response = JSON.stringify(responses.shift());
+            this.onload();
+        }
+    };
+
+    try {
+        expect(wikiMediaImageSearch(
+            'County',
+            new Set(['coat of arms']),
+            new Set(),
+            new Set(),
+            new Set([['flag', 'ó']])
+        )).toBe('https://upload.wikimedia.org/coa.png');
+        expect(requests[1]).toContain('File:County_Flag_ó.svg');
     } finally {
         global.XMLHttpRequest = originalXMLHttpRequest;
     }

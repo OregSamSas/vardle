@@ -113,7 +113,8 @@
             "XXI.": {"en": "Csepel", "de": "21._Bezirk_von_Budapest"},
             "XXII.": {"en": "Budafok-Tétény", "de": "22._Bezirk_von_Budapest"},
             "XXIII.": {"en": "Soroksár", "de": "23._Bezirk_von_Budapest"},
-            "Bretagne": {"en": "Brittany"}
+            "Bretagne": {"en": "Brittany"},
+            "Congo": {"en": "Republic_of_the_Congo"}
         },
     "imglinks": 
         {
@@ -254,6 +255,10 @@
             "france":
             {
                 "Centre-val–de–Loire": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Blason_Centre-Val_de_Loire.svg/langfr-960px-Blason_Centre-Val_de_Loire.svg.png"
+            },
+            "world":
+            {
+                "China": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%E5%9C%8B%E5%BE%BD.svg/960px-%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%E5%9C%8B%E5%BE%BD.svg.png"
             }
         },
     "themes": [

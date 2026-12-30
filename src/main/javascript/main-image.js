@@ -141,7 +141,13 @@ function placeQuestion(id = new String()) {
 function promiseCoaImage(territoryName) {
     let bannedFiles = gameMap === "Budapest" ? new Set(["file:coa hungary town budapest big.svg"]) : new Set();
     return new Promise((resolve, reject) => {
-        resolve(wikiMediaImageSearch(getWikipediaLink(territoryName, "en", true), undefined, undefined, bannedFiles))
+        resolve(wikiMediaImageSearch(
+            getWikipediaLink(territoryName, "en", true),
+            undefined,
+            undefined,
+            bannedFiles,
+            new Set([["flag", territoryName]])
+        ))
     })
 }
 

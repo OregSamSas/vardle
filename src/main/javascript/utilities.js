@@ -526,7 +526,7 @@ function getIndependentValue(data) {
 }
 
 // gets a wikipedia page's image that has the key value in its name
-function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen", "Stemma"]), negativeKeyTerms = new Set(), bannedfiles= new Set()) {
+function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen", "Stemma", "Emblem"]), negativeKeyTerms = new Set(), bannedfiles= new Set(), fallbackKeyTerms = new Set()) {
     try {
         let data;
         let wikiXHR = new XMLHttpRequest();
@@ -537,14 +537,25 @@ function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "
         wikiXHR.send("");
         data = Object.values(data.query.pages)[0].images;
         console.log(data)
-        let searchTerms = Array.from(keyTerms, (term) => term.toLowerCase());
-        let negativeSearchTerms = Array.from(negativeKeyTerms, (term) => term.toLowerCase());
-        let img = data.find((candidate) => {
-            let title = candidate.title.toLowerCase();
-            return searchTerms.some((term) => title.includes(term))
-                && !negativeSearchTerms.some((term) => title.includes(term))
-                && !bannedfiles.has(title);
-        });
+        let toFullWordPattern = (term) => new RegExp(
+            `(^|\\W)${term.replace(/_/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\W|$)`,
+            "i"
+        );
+        let negativeSearchTerms = Array.from(negativeKeyTerms, toFullWordPattern);
+        let findMatchingImage = (terms) => {
+            let searchTerms = Array.from(terms, (term) => {
+                let words = Array.isArray(term) ? term : [term];
+                return words.map(toFullWordPattern);
+            });
+            return data.find((candidate) => {
+                let title = candidate.title.toLowerCase();
+                let searchableTitle = title.replace(/_/g, " ");
+                return searchTerms.some((patterns) => patterns.every((pattern) => pattern.test(searchableTitle)))
+                    && !negativeSearchTerms.some((pattern) => pattern.test(searchableTitle))
+                    && !bannedfiles.has(title);
+            });
+        };
+        let img = findMatchingImage(keyTerms) || findMatchingImage(fallbackKeyTerms);
         if (img == null) return null;
         wikiXHR = new XMLHttpRequest();
         wikiXHR.open("GET",`https://api.wikimedia.org/core/v1/commons/file/${img.title}`,false);
