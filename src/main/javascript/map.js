@@ -12,15 +12,19 @@ function placeMapOnpage(showMap) {
         makeSpaceInSVG(mapTemplate);
         mapTemplate.id = "helpMap";
         insertTo.appendChild(mapTemplate);
+        insertTo.style.position = "relative";
+        mapTemplate.style.position = "absolute";
+        mapTemplate.style.left = "50%";
+        mapTemplate.style.top = "50%";
+        mapTemplate.style.transformOrigin = "center";
+        mapTemplate.style.marginLeft = `${-mapTemplate.width.baseVal.value / 2}px`;
+        mapTemplate.style.marginTop = `${-mapTemplate.height.baseVal.value / 2}px`;
         let scale = calculateOriginalSizeOfMap();
 
+        // Remove cities if present and it's not yet one of the cities round
         if (Round !== 4 && Round != 5) {
             let allCities = document.querySelector('#helpMap g#settlements');
             if (allCities != null) allCities.remove();
-        }
-
-        if(gameMap === "World") {
-            mapTemplate.style.margin = "-400px";
         }
 
         // Animation
@@ -347,8 +351,8 @@ function swapMapColour(paletteIcon, forcetrue=false) {
 function calculateOriginalSizeOfMap() {
     let em = parseFloat(getComputedStyle(document.getElementById('midContent')).fontSize);
     let helpMap = document.getElementById('helpMap');
-    helpMap.style.transform = 'scale(1)';
-    return 31 * em / helpMap.width.baseVal.value;
+    let widthToFitInto = Math.min(31 * em, window.innerWidth * 0.9);
+    return widthToFitInto / helpMap.width.baseVal.value;
 }
 
 // It takes into account the translation defined in the transform attribute as well, though that method to translate is abandoned

@@ -29,12 +29,8 @@ function docEvents() {
         if (insertTo != null) {
             let map = insertTo.firstElementChild;
             if (map != null) {
-                let em = parseFloat(getComputedStyle(document.getElementById('midContent')).fontSize);
-                let widthToFitInto = 31 * em;
-                if (widthToFitInto > window.innerWidth * 0.9) {
-                    widthToFitInto = window.innerWidth * 0.9;
-                }
-                let scale = widthToFitInto / map.width.baseVal.value;
+                let scale = calculateOriginalSizeOfMap();
+                let widthToFitInto = map.width.baseVal.value * scale;
                 map.style.transform = `scale(${scale * mapZoom})`;
                 insertTo.style.height = `${(map.height.baseVal.value * 1.1) * scale}px`;
 
