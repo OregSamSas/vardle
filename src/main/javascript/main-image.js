@@ -166,7 +166,8 @@ function promiseCoaImage(territoryName) {
             undefined,
             undefined,
             bannedFiles,
-            new Set([["flag", territoryName]])
+            new Set([["flag", territoryName]]),
+            new Set([territoryName])
         ))
     })
 }

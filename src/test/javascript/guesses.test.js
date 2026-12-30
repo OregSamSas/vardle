@@ -142,6 +142,7 @@ test('manage guessed value in Budapest game', () => {
 test('restores the guess input and its value after popup rerender', () => {
     globalThis.Round = 0;
     global.inputEventListeners = jest.fn();
+    global.localisation = jest.fn();
     document.body.innerHTML = `
         <div id="guessInput"><div class="my-2"></div></div>
         <template id="tmpl-guessinput">

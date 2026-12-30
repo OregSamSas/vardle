@@ -526,7 +526,7 @@ function getIndependentValue(data) {
 }
 
 // gets a wikipedia page's image that has the key value in its name
-function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen", "Stemma", "Emblem"]), negativeKeyTerms = new Set(), bannedfiles= new Set(), fallbackKeyTerms = new Set()) {
+function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen", "Stemma", "Emblem"]), negativeKeyTerms = new Set(), bannedfiles= new Set(), fallbackKeyTerms = new Set(), secondaryKeyTerms = new Set()) {
     try {
         let data;
         let wikiXHR = new XMLHttpRequest();
@@ -542,12 +542,12 @@ function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "
             "i"
         );
         let negativeSearchTerms = Array.from(negativeKeyTerms, toFullWordPattern);
-        let findMatchingImage = (terms) => {
+        let findMatchingImages = (terms) => {
             let searchTerms = Array.from(terms, (term) => {
                 let words = Array.isArray(term) ? term : [term];
                 return words.map(toFullWordPattern);
             });
-            return data.find((candidate) => {
+            return data.filter((candidate) => {
                 let title = candidate.title.toLowerCase();
                 let searchableTitle = title.replace(/_/g, " ");
                 return searchTerms.some((patterns) => patterns.every((pattern) => pattern.test(searchableTitle)))
@@ -555,7 +555,15 @@ function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "
                     && !bannedfiles.has(title);
             });
         };
-        let img = findMatchingImage(keyTerms) || findMatchingImage(fallbackKeyTerms);
+        let candidates = findMatchingImages(keyTerms);
+        if (candidates.length === 0) {
+            candidates = findMatchingImages(fallbackKeyTerms);
+        }
+        let secondarySearchTerms = Array.from(secondaryKeyTerms, toFullWordPattern);
+        let img = candidates.find((candidate) => {
+            let searchableTitle = candidate.title.toLowerCase().replace(/_/g, " ");
+            return secondarySearchTerms.some((pattern) => pattern.test(searchableTitle));
+        }) || candidates[0];
         if (img == null) return null;
         wikiXHR = new XMLHttpRequest();
         wikiXHR.open("GET",`https://api.wikimedia.org/core/v1/commons/file/${img.title}`,false);

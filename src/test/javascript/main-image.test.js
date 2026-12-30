@@ -112,7 +112,8 @@ test('excludes capital coa for the Budapest map variant', async () => {
         undefined,
         undefined,
         new Set(["file:coa hungary town budapest big.svg"]),
-        new Set([["flag", "District"]])
+        new Set([["flag", "District"]]),
+        new Set(["District"])
     );
 });
 
@@ -269,5 +270,69 @@ test('requires every word in an array fallback term to match', () => {
         expect(requests[1]).toContain('File:County_Flag_ó.svg');
     } finally {
         global.XMLHttpRequest = originalXMLHttpRequest;
+    }
+});
+
+test('uses the secondary territory keyword to choose among candidates, otherwise keeps the first', () => {
+    const originalXMLHttpRequest = global.XMLHttpRequest;
+    const requests = [];
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const responses = [
+        {
+            query: {
+                pages: {
+                    1: {
+                        images: [
+                            {title: 'File:Coa_Other.svg'},
+                            {title: 'File:Coa_County.svg'}
+                        ]
+                    }
+                }
+            }
+        },
+        {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}},
+        {
+            query: {
+                pages: {
+                    1: {
+                        images: [
+                            {title: 'File:Coa_Other.svg'},
+                            {title: 'File:Coa_Another.svg'}
+                        ]
+                    }
+                }
+            }
+        },
+        {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}}
+    ];
+    global.XMLHttpRequest = class {
+        open(method, url) {
+            requests.push(url);
+        }
+
+        send() {
+            this.response = JSON.stringify(responses.shift());
+            this.onload();
+        }
+    };
+
+    try {
+        const search = (secondaryTerms) => wikiMediaImageSearch(
+            'County',
+            new Set(['coa']),
+            new Set(),
+            new Set(),
+            new Set(),
+            secondaryTerms
+        );
+
+        expect(search(new Set(['County']))).toBe('https://upload.wikimedia.org/coa.png');
+        expect(search(new Set(['County']))).toBe('https://upload.wikimedia.org/coa.png');
+
+        expect(requests[1]).toContain('File:Coa_County.svg');
+        expect(requests[3]).toContain('File:Coa_Other.svg');
+    } finally {
+        global.XMLHttpRequest = originalXMLHttpRequest;
+        log.mockRestore();
     }
 });
