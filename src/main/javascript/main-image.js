@@ -45,7 +45,7 @@ function placeMainImage() {
         } else {
             placeQuestion('img');
         }
-        let img, lmnt, div, 
+        let lmnt, div,
         main = document.getElementById('mainImage');
         let cachedImgs = document.getElementById('loaded-coatofarms').children;
         try {
@@ -57,12 +57,11 @@ function placeMainImage() {
                     div.setAttribute('name', lmnt.name);
                 } else {
                     div = document.createElement('div');
-                    img = lmnt.cloneNode(false);
                     main.style.display = "grid";
                     main.style.gridTemplateColumns = "30% 30% 30%";
                     main.appendChild(div);
                     createCoaImg(div, undefined);
-                    div.appendChild(img);
+                    appendCoaImage(div, lmnt.getAttribute('src'), lmnt.name);
                 }
                 div.setAttribute('role', "button");
                 div.addEventListener('click', (e) => {
@@ -121,13 +120,34 @@ function createCoaImg(div, name) {
     div.style.borderRadius = '10%';
     div.classList.remove('w-full');
     if (name != undefined) {
-            img = document.createElement('img');
-            let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
-            img.src = data.imglinks[subpropertyname][name];
-            img.style = "width:auto;height:180px;";
-            img.setAttribute('name', name);
-            div.appendChild(img);
+        let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
+        let src = data.imglinks[subpropertyname][name];
+        appendCoaImage(div, src, name);
     }
+}
+
+function appendCoaImage(div, src, name) {
+    if (!src) {
+        div.appendChild(createCoaPlaceholder(name));
+        return;
+    }
+
+    let image = document.createElement('img');
+    image.src = src;
+    image.style = "width:auto;height:180px;";
+    image.setAttribute('name', name);
+    image.onerror = () => image.replaceWith(createCoaPlaceholder(name));
+    div.appendChild(image);
+}
+
+function createCoaPlaceholder(name) {
+    let placeholder = document.createElement('span');
+    placeholder.textContent = '?';
+    placeholder.setAttribute('name', name);
+    placeholder.setAttribute('role', 'img');
+    placeholder.setAttribute('aria-label', `Coat of arms unavailable for ${name}`);
+    placeholder.style = "width:180px;height:180px;display:flex;align-items:center;justify-content:center;font-size:3rem;";
+    return placeholder;
 }
 
 function placeQuestion(id = new String()) {
@@ -583,6 +603,7 @@ function updateGuessLabels() {
 
 if (typeof module !== "undefined") {
     module.exports = {
+        createCoaImg,
         getCoaImages
     };
 }

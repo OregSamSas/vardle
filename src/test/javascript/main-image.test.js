@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-const { getCoaImages } = require('../../main/javascript/main-image.js');
+const { createCoaImg, getCoaImages } = require('../../main/javascript/main-image.js');
 const { deleteCookie, loadFromCookie } = require('../../main/javascript/data.js');
 const { wikiMediaImageSearch } = require('../../main/javascript/utilities.js');
 
@@ -80,6 +80,23 @@ test('does not collect Wikipedia links unless collection is allowed', async () =
     await getCoaImages();
 
     expect(global.wikiMediaImageSearch).not.toHaveBeenCalled();
+});
+
+test('shows a question mark when a COA link is missing or fails to load', () => {
+    const missingContainer = document.createElement('div');
+    const brokenContainer = document.createElement('div');
+
+    createCoaImg(missingContainer, 'Missing');
+    createCoaImg(brokenContainer, 'Broken');
+    brokenContainer.firstElementChild.onerror();
+
+    for (const [container, territory] of [
+        [missingContainer, 'Missing'],
+        [brokenContainer, 'Broken']
+    ]) {
+        expect(container.textContent).toBe('?');
+        expect(container.firstElementChild.getAttribute('name')).toBe(territory);
+    }
 });
 
 test('excludes capital coa for the Budapest map variant', async () => {
