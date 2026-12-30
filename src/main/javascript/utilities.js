@@ -526,7 +526,7 @@ function getIndependentValue(data) {
 }
 
 // gets a wikipedia page's image that has the key value in its name
-function wikiMediaImageSearch(page, key = "Coa", key2 = "CoA", key3 = "Coat of arms", key4 = "címer") {
+function wikiMediaImageSearch(page, keyTerms = new Set(["Coa", "Coat of arms", "Címer", "Arms", "Blason", "Wappen"])) {
     try {
         let data;
         let wikiXHR = new XMLHttpRequest();
@@ -537,13 +537,9 @@ function wikiMediaImageSearch(page, key = "Coa", key2 = "CoA", key3 = "Coat of a
         wikiXHR.send("");
         data = Object.values(data.query.pages)[0].images;
         console.log(data)
-        let img;
-        for (img of data) {
-            if (img.title.includes(key) || img.title.includes(key2) || img.title.includes(key3) || img.title.includes(key4) 
-                || img.title.includes(key.toLowerCase()) ||  img.title.includes(key2.toLowerCase()) || img.title.includes(key3.toLowerCase()) || img.title.includes(key4.toLowerCase())) {
-                break;
-            }
-        }
+        let searchTerms = Array.from(keyTerms, (term) => term.toLowerCase());
+        let img = data.find((candidate) => searchTerms.some((term) => candidate.title.toLowerCase().includes(term)));
+        if (img == null) return null;
         wikiXHR = new XMLHttpRequest();
         wikiXHR.open("GET",`https://api.wikimedia.org/core/v1/commons/file/${img.title}`,false);
         wikiXHR.onload = (e) => {

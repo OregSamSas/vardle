@@ -1,0 +1,145 @@
+/**
+ * @jest-environment jsdom
+ */
+
+const { getCoaImages } = require('../../main/javascript/main-image.js');
+const { deleteCookie, loadFromCookie } = require('../../main/javascript/data.js');
+const { wikiMediaImageSearch } = require('../../main/javascript/utilities.js');
+
+const cacheName = (territory) => `vardle-coa-original-${encodeURIComponent(territory)}`;
+let availableImages;
+
+beforeEach(() => {
+    availableImages = new Set([
+        'https://coa.example/known.png',
+        'https://coa.example/missing.png',
+        'https://coa.example/broken.png'
+    ]);
+
+    global.Image = class {
+        set src(url) {
+            Promise.resolve().then(() => {
+                this.naturalWidth = availableImages.has(url) ? 1 : 0;
+                if (this.naturalWidth > 0) this.onload();
+                else this.onerror();
+            });
+        }
+    };
+    global.gameMap = 'Original';
+    global.numberOfRounds = 6;
+    global.CountyList = ['Known', 'Missing', 'Broken', 'Unused'];
+    global.coaImages = [
+        {name: 'Known', src: ''},
+        {name: 'Missing', src: ''},
+        {name: 'Broken', src: ''}
+    ];
+    global.data = {
+        imglinks: {
+            original: {
+                Known: 'https://coa.example/known.png',
+                Missing: '',
+                Broken: 'https://coa.example/broken-old.png'
+            }
+        }
+    };
+    global.getWikipediaLink = jest.fn((territory) => territory);
+    global.wikiMediaImageSearch = jest.fn((territory) => `https://coa.example/${territory.toLowerCase()}.png`);
+    global.loadFromCookie = loadFromCookie;
+    global.deleteCookie = deleteCookie;
+});
+
+afterEach(() => {
+    for (const territory of CountyList) {
+        deleteCookie(cacheName(territory));
+    }
+});
+
+test('collects missing and failed links, caches them, and reuses the cache', async () => {
+    await getCoaImages(true);
+
+    expect(data.imglinks.original.Missing).toBe('https://coa.example/missing.png');
+    expect(data.imglinks.original.Broken).toBe('https://coa.example/broken.png');
+    expect(global.wikiMediaImageSearch).toHaveBeenCalledTimes(2);
+    expect(global.getWikipediaLink.mock.calls.map(([name]) => name)).toEqual(['Missing', 'Broken']);
+    expect(decodeURIComponent(loadFromCookie(cacheName('Missing')))).toBe(data.imglinks.original.Missing);
+    expect(decodeURIComponent(loadFromCookie(cacheName('Broken')))).toBe(data.imglinks.original.Broken);
+
+    data.imglinks.original.Missing = '';
+    data.imglinks.original.Broken = '';
+    global.wikiMediaImageSearch.mockClear();
+
+    await getCoaImages(true);
+
+    expect(data.imglinks.original.Missing).toBe('https://coa.example/missing.png');
+    expect(data.imglinks.original.Broken).toBe('https://coa.example/broken.png');
+    expect(global.wikiMediaImageSearch).not.toHaveBeenCalled();
+});
+
+test('does not collect Wikipedia links unless collection is allowed', async () => {
+    global.numberOfRounds = 3;
+    await getCoaImages();
+
+    expect(global.wikiMediaImageSearch).not.toHaveBeenCalled();
+});
+
+test('does not use an unrelated article image when no coat-of-arms image matches', () => {
+    const originalXMLHttpRequest = global.XMLHttpRequest;
+    const requests = [];
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    global.XMLHttpRequest = class {
+        open(method, url) {
+            requests.push(url);
+        }
+
+        send() {
+            this.response = JSON.stringify({
+                query: {
+                    pages: {
+                        1: {
+                            images: [{title: 'File:Unrelated_image.jpg'}]
+                        }
+                    }
+                }
+            });
+            this.onload();
+        }
+    };
+
+    try {
+        expect(wikiMediaImageSearch('County')).toBeNull();
+        expect(requests).toHaveLength(1);
+    } finally {
+        global.XMLHttpRequest = originalXMLHttpRequest;
+        log.mockRestore();
+    }
+});
+
+test('accepts a set of additional Wikipedia image key terms', () => {
+    const originalXMLHttpRequest = global.XMLHttpRequest;
+    const responses = [
+        {
+            query: {
+                pages: {
+                    1: {
+                        images: [{title: 'File:County_Seal.png'}]
+                    }
+                }
+            }
+        },
+        {thumbnail: {url: 'https://upload.wikimedia.org/coa.png'}}
+    ];
+    global.XMLHttpRequest = class {
+        open() {}
+
+        send() {
+            this.response = JSON.stringify(responses.shift());
+            this.onload();
+        }
+    };
+
+    try {
+        expect(wikiMediaImageSearch('County', new Set(['seal']))).toBe('https://upload.wikimedia.org/coa.png');
+    } finally {
+        global.XMLHttpRequest = originalXMLHttpRequest;
+    }
+});

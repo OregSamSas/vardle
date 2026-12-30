@@ -144,43 +144,93 @@ function promiseCoaImage(territoryName) {
     })
 }
 
-async function getCoaImages(collectFromWikipedia = false) {
-    if (collectFromWikipedia) {
-        for (let idx = 0; idx < CountyList.length; idx++) {
-            let lmnt = CountyList[idx];
-            if (data.imglinks[lmnt] === "") {
-                data.imglinks = promiseCoaImage(lmnt);
+function isCoaImageAvailable(src) {
+    if (typeof src !== "string" || src === "") {
+        return Promise.resolve(false);
+    }
+
+    return new Promise((resolve) => {
+        let image = new Image();
+        image.onload = () => resolve(image.naturalWidth > 0);
+        image.onerror = () => resolve(false);
+        image.src = src;
+    });
+}
+
+async function getCoaImages(allowCollectingFromWikipedia = false) {
+    if (numberOfRounds <= 3) {
+        return;
+    }
+
+    let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
+    let imageLinks = data.imglinks[subpropertyname];
+    if (imageLinks == null && !allowCollectingFromWikipedia) {
+        throw new Error(`No coat-of-arms image group found for ${gameMap}.`);
+    }
+
+    let inserted = 0;
+    for (let i = 0; i < coaImages.length; i++) {
+        if (coaImages[i] === '') {
+            let name;
+            if ((inserted < 2) && ((Math.floor(Math.random() * coaImages.length * 2) === 0) || (i === coaImages.length - 1))) {
+                inserted += 1;
+                if (inserted === 2) {
+                    name = closestTerritories[Math.floor(Math.random() * closestTerritories.length)].name;
+                } else {
+                    name = Solution;
+                }
+            } else {
+                name = CountyList[getRandomCounty()];
             }
+            while (coaImagesContains(name)) {
+                name = CountyList[getRandomCounty()];
+            }
+            coaImages[i] = {name, src: ""};
         }
-    } else if (numberOfRounds > 3) {
-        let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
-        let inserted = 0;
-        let name;
-        let src;
-        for (let i in coaImages) {
-            if (coaImages[i] == '') {
-                if ((inserted < 2) && ((Math.floor(Math.random() * coaImages.length * 2) === 0) || (i == coaImages.length - 1))) {
-                    inserted += 1;
-                    if (inserted === 2) {
-                        name = closestTerritories[Math.floor(Math.random() * closestTerritories.length)].name;
-                    } else {
-                        name = Solution;
-                    }
-                } else {
-                    name = CountyList[getRandomCounty()];
+    }
+
+    for (let coa of coaImages) {
+        let name = coa.name;
+        let src = imageLinks[name];
+        if (allowCollectingFromWikipedia) {
+            let cacheName = `vardle-coa-${subpropertyname}-${encodeURIComponent(name)}`;
+            let cachedSrc = loadFromCookie(cacheName);
+            let usedCache = false;
+            if (cachedSrc != null) {
+                try {
+                    cachedSrc = decodeURIComponent(cachedSrc);
+                } catch (error) {
+                    console.warn(`Discarding invalid cached coat-of-arms link for ${name}.`, error);
+                    deleteCookie(cacheName);
+                    cachedSrc = null;
                 }
-                let init = coaImagesContains(name);
-                while (init) {
-                    name = CountyList[getRandomCounty()];
-                    init = coaImagesContains(name);
-                }
-                if (data.imglinks[subpropertyname][name] !== "") {
-                    src = data.imglinks[subpropertyname][name];
-                } else {
-                    src = await promiseCoaImage(name);
-                }
-                coaImages[i] = {name: name, src: src};
             }
+
+            if (cachedSrc != null) {
+                if (await isCoaImageAvailable(cachedSrc)) {
+                    src = cachedSrc;
+                    usedCache = true;
+                } else {
+                    deleteCookie(cacheName);
+                }
+            }
+
+            if (!usedCache && (!src || !(await isCoaImageAvailable(src)))) {
+                src = await promiseCoaImage(name);
+                if (await isCoaImageAvailable(src)) {
+                    document.cookie = `${cacheName}=${encodeURIComponent(src)}; Max-Age=31536000; SameSite=Lax; path=/`;
+                } else {
+                    src = "";
+                    console.warn(`No usable coat-of-arms image found for ${name}.`);
+                }
+            }
+        } else if (!src) {
+            src = await promiseCoaImage(name);
+        }
+
+        coa.src = src || "";
+        if (coa.src) {
+            imageLinks[name] = coa.src;
         }
     }
 }
@@ -527,4 +577,10 @@ function updateGuessLabels() {
             circle.classList.add('flash');
         }
     });
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        getCoaImages
+    };
 }

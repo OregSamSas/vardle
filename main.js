@@ -223,9 +223,9 @@ placeGuessLines(numberOfTries);
 // Setup event listeners
 inputEventListeners();
 
-window.onload = function () {
+window.onload = async function () {
     Furthest = getFurthest();
-    getCoaImages();
+    await getCoaImages(true);
     loadCoaImages();
     // Header buttons
     buttonEventListeners('about-button');
