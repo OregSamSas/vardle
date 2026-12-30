@@ -43,7 +43,7 @@ function makeSpaceInSVG(svg) {
 
 function pathUnderGroup(imageId) {
     let paths = document.querySelector(`#${imageId} > svg > g > path`);
-    if (paths.length === undefined || paths === null || paths === undefined) {
+    if (paths === undefined || paths?.length === undefined || paths === null ) {
         paths = document.querySelectorAll(`#${imageId} > svg > path`);
         let newgroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         if (paths[0] == undefined) {
