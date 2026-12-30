@@ -139,6 +139,25 @@ test('manage guessed value in Budapest game', () => {
     expect(input7.value).toBe("Majóm!");
 });
 
+test('restores the guess input and its value after popup rerender', () => {
+    globalThis.Round = 0;
+    global.inputEventListeners = jest.fn();
+    document.body.innerHTML = `
+        <div id="guessInput"><div class="my-2"></div></div>
+        <template id="tmpl-guessinput">
+            <div class="my-2">
+                <input id="input1" aria-autocomplete="list" value="">
+            </div>
+        </template>
+    `;
+
+    guesses.restoreGuessInput('Balaton');
+
+    expect(document.querySelector('input[aria-autocomplete="list"]').value).toBe('Balaton');
+    expect(global.inputEventListeners).toHaveBeenCalledTimes(1);
+    document.body.innerHTML = '';
+});
+
 test('manage values in further rounds', () => {
     lang = "en";
     globalThis.gameMap = "Original";

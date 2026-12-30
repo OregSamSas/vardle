@@ -82,6 +82,16 @@ function placeGuessInput() {
     if (insertTo != null) insertTo.appendChild(template);
 }
 
+function restoreGuessInput(value = "") {
+    placeGuessInput();
+    let input = document.querySelector('input[aria-autocomplete="list"]');
+    if (input != null) {
+        input.value = value;
+        inputEventListeners();
+    }
+    localisation()
+}
+
 function placeGuessLines(num) {
     let insertTo = document.getElementById('guesses');
     for (let i = 0; i < num; i++) {
@@ -483,6 +493,7 @@ function guessAnalisys(myGuess, specialplace) {
 if (typeof module !== "undefined") {
     module.exports = {
         handleGuess,
-        placeGuessInput
+        placeGuessInput,
+        restoreGuessInput
     };
 }

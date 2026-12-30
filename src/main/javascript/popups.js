@@ -31,9 +31,15 @@ function addForeGroundPage(pageName) {
 function closeUppermostWindow(deleteCanvas) {
     let lastContent = document.querySelector("#page > div:last-child");
     if (lastContent.id !== "mainContent") {
+        let guessInput = document.querySelector('input[aria-autocomplete="list"]');
+        let guessValue = guessInput == null ? "" : guessInput.value;
         lastContent.remove();
         if (deleteCanvas) try {document.querySelector("#page > canvas").remove()} catch {};
         updateRounds(Round, Round);
+        if (Round === 0 && !finishedRounds[Round]
+            && document.querySelector('input[aria-autocomplete="list"]') == null) {
+            restoreGuessInput(guessValue);
+        }
         // getGuesslinesCount(Round);
         // updateGuessLines(guesslinesCount);
         // updateMainCountyImage(!hideShape, rotateShape && !rotationRemoved, !!finishedRounds[Round]);
