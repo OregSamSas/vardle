@@ -158,10 +158,6 @@ function isCoaImageAvailable(src) {
 }
 
 async function getCoaImages(allowCollectingFromWikipedia = false) {
-    if (numberOfRounds <= 3) {
-        return;
-    }
-
     let subpropertyname = (gameMap === "Original") ? 'original' : ((gameMap === "Germany") ? 'germany' : 'modern');
     let imageLinks = data.imglinks[subpropertyname];
     if (imageLinks == null && !allowCollectingFromWikipedia) {
